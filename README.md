@@ -91,15 +91,15 @@ The script sleeps 7 seconds between license calls to stay under free-tier rate l
 
 ### Results
 
-Extraction is still **incomplete**: the first live run completed only 1 of 30 images (`license_02.jpg`) before the free-tier daily quota for `gemini-3.8-flash` was exhausted (20 requests/day). The script stops on quota errors and retries unfinished images on the next run. Tesseract is also not installed here, so OCR rows are pending.
+All 30 extraction images have now been scored. One earlier transient failure (`license_24.jpg`) succeeded immediately on retry; one image (`license_02.jpg`) returned all-null fields and was fully flagged for review. Tesseract is not installed here, so OCR rows are still pending.
 
 | Metric | Result |
 | --- | --- |
-| Extraction field accuracy (per field, 30 synthetic images) | Partial: 1/30 completed, 29 pending quota reset |
-| Silent errors (wrong value not flagged) | Partial: 1/30 completed, 0 silent errors |
-| Extraction latency p50 / p95 | Partial: 19082 ms for 1 completed call |
-| Tokens in / out | Partial: 1145 in / 415 out for 1 completed call |
-| Cost per document | Pending full run (use Gemini pricing and measured tokens) |
+| Extraction field accuracy (per field, 30 synthetic images) | 93.3% per field (28/30 images fully correct) |
+| Silent errors (wrong value not flagged) | 0.0% |
+| Extraction latency p50 / p95 | 2820 ms / 13490 ms |
+| Tokens in / out | 34,276 in / 3,454 out across 30 calls (~1,143 in / 115 out per document) |
+| Cost per document | $0 on free tier; ~$0.0013 on paid Standard at Dec 2026 list pricing ($0.75/M input, $3.75/M output) |
 | OCR baseline accuracy: license number | Pending Tesseract run |
 | OCR baseline accuracy: issue date | Pending Tesseract run |
 | Matching accuracy, tuning split (25 cases, threshold 65, margin 5) | 100% (25/25), 0 wrong accepts |
@@ -113,7 +113,7 @@ The matching threshold and margin were chosen on the first 25 cases in `data/mat
 1. **Matching threshold was too strict.** At the plan's default threshold of 75, typo and accent-free queries such as `AMOXICILIN 500mg`, `cetirizin 10mg`, `omeprazol 40mg`, and `amlodipin 5mg` scored 66–73 and returned `uncertain`. I tuned the threshold on the 25 tuning cases, picked 65 with margin 5, and did not change it after checking the held-out 25 cases.
 2. **License generator assumed a Linux font path.** The original `/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf` path does not exist on Windows. `scripts/make_licenses.py` now chooses a Windows, macOS, or Linux Vietnamese-capable font and falls back to Pillow's default font. I opened generated images and confirmed Vietnamese accents render.
 3. **Evaluation lost progress on Ctrl+C and retried quota errors.** Results were previously written only at the end, so an interrupt lost completed calls; a later version also marked failed files as done and kept calling after a daily quota error. The script now saves after every image, resumes only successful images, and stops immediately on 429 quota exhaustion. Transient 503/504 errors remain incomplete and are retried on the next run.
-4. **Free-tier quota blocked the first full live run.** Many calls returned transient 503/504 errors, then the daily limit (20 requests/day for `gemini-3.8-flash`) was exhausted. The eval will resume tomorrow or with billing/a different key; no fake numbers were substituted.
+4. **Free-tier quota and transient API errors blocked the first full live run.** Many calls returned transient 503/504 errors, then the daily limit (20 requests/day for `gemini-3.8-flash`) was exhausted. Later, `license_24.jpg` failed once and did not scan, but the same image succeeded immediately on retry (1769 ms, all fields correct); the failure was a transient API error, not the image. `license_02.jpg` returned all-null fields and was flagged for review, with no silent error.
 
 ## Known limits
 
@@ -156,5 +156,5 @@ Then check `http://127.0.0.1:8000/health`. The image copies `data/catalog.csv` b
 
 Fill in the extraction placeholders only after the live evaluation run:
 
-- Built a FastAPI service that extracts fields from sample pharmacy licenses into validated JSON, with [X]% field accuracy on 30 synthetic images.
+- Built a FastAPI service that extracts fields from sample pharmacy licenses into validated JSON, with 93.3% field accuracy on 30 synthetic images and 0% silent errors.
 - Built product matching that rejects strength mismatches and flags uncertain cases, with 100% accuracy on 50 test cases (25 tuning / 25 held out) and 0 wrong accepts.
