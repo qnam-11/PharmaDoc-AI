@@ -17,13 +17,13 @@ META_JSON = RESULTS / "extraction_meta.json"
 RESULTS.mkdir(exist_ok=True)
 
 truth = json.loads(Path("data/truth.json").read_text(encoding="utf-8"))
+meta = json.loads(META_JSON.read_text(encoding="utf-8")) if META_JSON.exists() else {}
+done = set(meta) & set(truth)
 if EXTRACTION_CSV.exists():
     existing = pd.read_csv(EXTRACTION_CSV)
-    rows = existing.to_dict("records")
-    done = set(existing["file"])
+    rows = existing[existing["file"].isin(done)].to_dict("records")
 else:
-    rows, done = [], set()
-meta = json.loads(META_JSON.read_text(encoding="utf-8")) if META_JSON.exists() else {}
+    rows = []
 if done:
     print(f"Resuming: {len(done)}/{len(truth)} images already done")
 
@@ -39,6 +39,11 @@ for name, expected in truth.items():
         raise SystemExit(130)
     except Exception as error:
         print(name, "failed:", error)
+        if "RESOURCE_EXHAUSTED" in str(error) or "429" in str(error):
+            if rows:
+                pd.DataFrame(rows).to_csv(EXTRACTION_CSV, index=False)
+            print("Rate quota exhausted; stopping. Progress saved; rerun later to resume.")
+            break
         rows += [{"file": name, "field": f, "ok": False, "silent_error": False,
                   "got": None, "expected": v} for f, v in expected.items()]
         pd.DataFrame(rows).to_csv(EXTRACTION_CSV, index=False)
@@ -52,15 +57,16 @@ for name, expected in truth.items():
                      "silent_error": not ok and field not in flagged,
                      "got": getattr(data, field), "expected": value})
     pd.DataFrame(rows).to_csv(EXTRACTION_CSV, index=False)
-    print(f"{name} done ({ms} ms, {len(done) + 1}/{len(truth)})")
     done.add(name)
+    print(f"{name} done ({ms} ms, {len(done)}/{len(truth)})")
 
 df = pd.DataFrame(rows)
-print(df.groupby("field")[["ok", "silent_error"]].mean())
+if len(df):
+    print(df.groupby("field")[["ok", "silent_error"]].mean())
 times = [m["ms"] for m in meta.values()]
 tokens_in = sum(m["input_tokens"] for m in meta.values())
 tokens_out = sum(m["output_tokens"] for m in meta.values())
-print("failed calls:", len(truth) - len(meta))
+print("completed calls:", len(meta), "of", len(truth), "| incomplete/failed:", len(truth) - len(meta))
 if len(times) > 1:
     print("p50 ms:", statistics.median(times), "p95 ms:", statistics.quantiles(times, n=20)[-1])
 print("tokens in/out:", tokens_in, tokens_out)

@@ -91,15 +91,15 @@ The script sleeps 7 seconds between license calls to stay under free-tier rate l
 
 ### Results
 
-Extraction and OCR rows are **pending** because this workspace has no Gemini API key and Tesseract is not installed. Fill them in after running the evaluation commands below; do not treat the pending cells as measured.
+Extraction is still **incomplete**: the first live run completed only 1 of 30 images (`license_02.jpg`) before the free-tier daily quota for `gemini-3.8-flash` was exhausted (20 requests/day). The script stops on quota errors and retries unfinished images on the next run. Tesseract is also not installed here, so OCR rows are pending.
 
 | Metric | Result |
 | --- | --- |
-| Extraction field accuracy (per field, 30 synthetic images) | Pending live run |
-| Silent errors (wrong value not flagged) | Pending live run |
-| Extraction latency p50 / p95 | Pending live run |
-| Tokens in / out | Pending live run |
-| Cost per document | Pending live run (use Gemini pricing and measured tokens) |
+| Extraction field accuracy (per field, 30 synthetic images) | Partial: 1/30 completed, 29 pending quota reset |
+| Silent errors (wrong value not flagged) | Partial: 1/30 completed, 0 silent errors |
+| Extraction latency p50 / p95 | Partial: 19082 ms for 1 completed call |
+| Tokens in / out | Partial: 1145 in / 415 out for 1 completed call |
+| Cost per document | Pending full run (use Gemini pricing and measured tokens) |
 | OCR baseline accuracy: license number | Pending Tesseract run |
 | OCR baseline accuracy: issue date | Pending Tesseract run |
 | Matching accuracy, tuning split (25 cases, threshold 65, margin 5) | 100% (25/25), 0 wrong accepts |
@@ -112,7 +112,8 @@ The matching threshold and margin were chosen on the first 25 cases in `data/mat
 
 1. **Matching threshold was too strict.** At the plan's default threshold of 75, typo and accent-free queries such as `AMOXICILIN 500mg`, `cetirizin 10mg`, `omeprazol 40mg`, and `amlodipin 5mg` scored 66–73 and returned `uncertain`. I tuned the threshold on the 25 tuning cases, picked 65 with margin 5, and did not change it after checking the held-out 25 cases.
 2. **License generator assumed a Linux font path.** The original `/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf` path does not exist on Windows. `scripts/make_licenses.py` now chooses a Windows, macOS, or Linux Vietnamese-capable font and falls back to Pillow's default font. I opened generated images and confirmed Vietnamese accents render.
-3. **Evaluation would fail slowly with a placeholder key.** Running `scripts/evaluate.py` with the placeholder `.env` would have made 30 failing API calls with a 7-second sleep before writing a misleading all-failed CSV. The script now exits immediately if `GEMINI_API_KEY` is missing or still `your-key-here`.
+3. **Evaluation lost progress on Ctrl+C and retried quota errors.** Results were previously written only at the end, so an interrupt lost completed calls; a later version also marked failed files as done and kept calling after a daily quota error. The script now saves after every image, resumes only successful images, and stops immediately on 429 quota exhaustion. Transient 503/504 errors remain incomplete and are retried on the next run.
+4. **Free-tier quota blocked the first full live run.** Many calls returned transient 503/504 errors, then the daily limit (20 requests/day for `gemini-3.8-flash`) was exhausted. The eval will resume tomorrow or with billing/a different key; no fake numbers were substituted.
 
 ## Known limits
 
