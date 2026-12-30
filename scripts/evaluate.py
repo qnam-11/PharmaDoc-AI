@@ -11,32 +11,56 @@ if not os.getenv("GEMINI_API_KEY") or os.getenv("GEMINI_API_KEY") == "your-key-h
 def clean(v):
     return None if v is None else " ".join(unicodedata.normalize("NFC", v).split()).lower()
 
+RESULTS = Path("results")
+EXTRACTION_CSV = RESULTS / "extraction.csv"
+META_JSON = RESULTS / "extraction_meta.json"
+RESULTS.mkdir(exist_ok=True)
+
 truth = json.loads(Path("data/truth.json").read_text(encoding="utf-8"))
-rows, times, tokens_in, tokens_out, failed = [], [], 0, 0, 0
+if EXTRACTION_CSV.exists():
+    existing = pd.read_csv(EXTRACTION_CSV)
+    rows = existing.to_dict("records")
+    done = set(existing["file"])
+else:
+    rows, done = [], set()
+meta = json.loads(META_JSON.read_text(encoding="utf-8")) if META_JSON.exists() else {}
+if done:
+    print(f"Resuming: {len(done)}/{len(truth)} images already done")
+
 for name, expected in truth.items():
+    if name in done:
+        continue
     image = Path("data/licenses", name).read_bytes()
-    time.sleep(7)  # stay under free-tier rate limits; raise it if you see error 429
     try:
+        time.sleep(7)  # stay under free-tier rate limits; raise it if you see error 429
         data, ms, tin, tout = extract_license(image, "image/jpeg")
+    except KeyboardInterrupt:
+        print("\nInterrupted; progress saved. Rerun to resume.")
+        raise SystemExit(130)
     except Exception as error:
         print(name, "failed:", error)
-        failed += 1
         rows += [{"file": name, "field": f, "ok": False, "silent_error": False,
                   "got": None, "expected": v} for f, v in expected.items()]
+        pd.DataFrame(rows).to_csv(EXTRACTION_CSV, index=False)
         continue
-    times.append(ms); tokens_in += tin; tokens_out += tout
+    meta[name] = {"ms": ms, "input_tokens": tin, "output_tokens": tout}
+    META_JSON.write_text(json.dumps(meta, indent=2), encoding="utf-8")
     flagged = review_fields(data)
     for field, value in expected.items():
         ok = clean(getattr(data, field)) == clean(value)
         rows.append({"file": name, "field": field, "ok": ok,
                      "silent_error": not ok and field not in flagged,
                      "got": getattr(data, field), "expected": value})
+    pd.DataFrame(rows).to_csv(EXTRACTION_CSV, index=False)
+    print(f"{name} done ({ms} ms, {len(done) + 1}/{len(truth)})")
+    done.add(name)
 
 df = pd.DataFrame(rows)
-Path("results").mkdir(exist_ok=True)
-df.to_csv("results/extraction.csv", index=False)
 print(df.groupby("field")[["ok", "silent_error"]].mean())
-print("failed calls:", failed)
+times = [m["ms"] for m in meta.values()]
+tokens_in = sum(m["input_tokens"] for m in meta.values())
+tokens_out = sum(m["output_tokens"] for m in meta.values())
+print("failed calls:", len(truth) - len(meta))
 if len(times) > 1:
     print("p50 ms:", statistics.median(times), "p95 ms:", statistics.quantiles(times, n=20)[-1])
 print("tokens in/out:", tokens_in, tokens_out)
