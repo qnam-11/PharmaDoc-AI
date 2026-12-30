@@ -1,0 +1,242 @@
+{
+  "license_00.jpg": {
+    "license_number": "1924/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 1",
+    "address": "13 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Phạm Thị C",
+    "issue_date": "2025-08-02",
+    "expiry_date": "2030-08-01"
+  },
+  "license_01.jpg": {
+    "license_number": "4112/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 2",
+    "address": "115 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Trần Thị A",
+    "issue_date": "2023-07-18",
+    "expiry_date": null
+  },
+  "license_02.jpg": {
+    "license_number": "9035/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 3",
+    "address": "45 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Phạm Thị C",
+    "issue_date": "2025-10-17",
+    "expiry_date": null
+  },
+  "license_03.jpg": {
+    "license_number": "620/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 4",
+    "address": "16 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Trần Thị A",
+    "issue_date": "2024-05-14",
+    "expiry_date": "2029-05-13"
+  },
+  "license_04.jpg": {
+    "license_number": "3911/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 5",
+    "address": "259 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Phạm Thị C",
+    "issue_date": "2023-03-24",
+    "expiry_date": null
+  },
+  "license_05.jpg": {
+    "license_number": "9028/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 6",
+    "address": "215 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Trần Thị A",
+    "issue_date": "2023-02-12",
+    "expiry_date": null
+  },
+  "license_06.jpg": {
+    "license_number": "9754/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 7",
+    "address": "143 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Trần Thị A",
+    "issue_date": "2024-07-08",
+    "expiry_date": "2029-07-07"
+  },
+  "license_07.jpg": {
+    "license_number": "7024/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 8",
+    "address": "175 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Lê Văn B",
+    "issue_date": "2022-11-23",
+    "expiry_date": null
+  },
+  "license_08.jpg": {
+    "license_number": "1774/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 9",
+    "address": "48 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Lê Văn B",
+    "issue_date": "2023-11-21",
+    "expiry_date": null
+  },
+  "license_09.jpg": {
+    "license_number": "5981/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 10",
+    "address": "434 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Lê Văn B",
+    "issue_date": "2022-07-18",
+    "expiry_date": "2027-07-17"
+  },
+  "license_10.jpg": {
+    "license_number": "4433/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 11",
+    "address": "414 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Trần Thị A",
+    "issue_date": "2025-05-21",
+    "expiry_date": null
+  },
+  "license_11.jpg": {
+    "license_number": "2145/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 12",
+    "address": "499 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Lê Văn B",
+    "issue_date": "2025-01-03",
+    "expiry_date": null
+  },
+  "license_12.jpg": {
+    "license_number": "9144/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 13",
+    "address": "151 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Phạm Thị C",
+    "issue_date": "2022-06-11",
+    "expiry_date": "2027-06-10"
+  },
+  "license_13.jpg": {
+    "license_number": "6025/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 14",
+    "address": "296 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Trần Thị A",
+    "issue_date": "2025-06-20",
+    "expiry_date": null
+  },
+  "license_14.jpg": {
+    "license_number": "3833/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 15",
+    "address": "396 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Lê Văn B",
+    "issue_date": "2022-04-04",
+    "expiry_date": null
+  },
+  "license_15.jpg": {
+    "license_number": "3914/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 16",
+    "address": "444 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Trần Thị A",
+    "issue_date": "2022-06-13",
+    "expiry_date": "2027-06-12"
+  },
+  "license_16.jpg": {
+    "license_number": "4654/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 17",
+    "address": "233 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Phạm Thị C",
+    "issue_date": "2024-02-18",
+    "expiry_date": null
+  },
+  "license_17.jpg": {
+    "license_number": "6165/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 18",
+    "address": "182 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Trần Thị A",
+    "issue_date": "2022-11-30",
+    "expiry_date": null
+  },
+  "license_18.jpg": {
+    "license_number": "4474/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 19",
+    "address": "360 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Phạm Thị C",
+    "issue_date": "2025-10-04",
+    "expiry_date": "2030-10-03"
+  },
+  "license_19.jpg": {
+    "license_number": "1269/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 20",
+    "address": "312 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Phạm Thị C",
+    "issue_date": "2025-08-20",
+    "expiry_date": null
+  },
+  "license_20.jpg": {
+    "license_number": "4110/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 21",
+    "address": "84 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Lê Văn B",
+    "issue_date": "2026-02-02",
+    "expiry_date": null
+  },
+  "license_21.jpg": {
+    "license_number": "4522/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 22",
+    "address": "474 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Phạm Thị C",
+    "issue_date": "2024-02-17",
+    "expiry_date": "2029-02-15"
+  },
+  "license_22.jpg": {
+    "license_number": "9225/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 23",
+    "address": "113 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Phạm Thị C",
+    "issue_date": "2025-11-10",
+    "expiry_date": null
+  },
+  "license_23.jpg": {
+    "license_number": "3852/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 24",
+    "address": "421 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Trần Thị A",
+    "issue_date": "2022-04-25",
+    "expiry_date": null
+  },
+  "license_24.jpg": {
+    "license_number": "6672/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 25",
+    "address": "138 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Trần Thị A",
+    "issue_date": "2023-10-09",
+    "expiry_date": "2028-10-07"
+  },
+  "license_25.jpg": {
+    "license_number": "9392/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 26",
+    "address": "449 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Phạm Thị C",
+    "issue_date": "2023-03-09",
+    "expiry_date": null
+  },
+  "license_26.jpg": {
+    "license_number": "8279/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 27",
+    "address": "203 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Phạm Thị C",
+    "issue_date": "2025-09-04",
+    "expiry_date": null
+  },
+  "license_27.jpg": {
+    "license_number": "2440/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 28",
+    "address": "136 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Trần Thị A",
+    "issue_date": "2024-07-28",
+    "expiry_date": "2029-07-27"
+  },
+  "license_28.jpg": {
+    "license_number": "9297/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 29",
+    "address": "276 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Lê Văn B",
+    "issue_date": "2023-05-21",
+    "expiry_date": null
+  },
+  "license_29.jpg": {
+    "license_number": "9660/DKKDD-HCM",
+    "pharmacy_name": "Nhà thuốc Mẫu 30",
+    "address": "205 Đường Thử Nghiệm, TP. Hồ Chí Minh",
+    "responsible_person": "Lê Văn B",
+    "issue_date": "2024-05-27",
+    "expiry_date": null
+  }
+}

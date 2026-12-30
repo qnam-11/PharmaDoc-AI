@@ -1,0 +1,51 @@
+query,expected_sku
+paracetamol 500 mg 100v,P001
+AMOXICILIN 500mg,P003
+paracetamol,
+ibuprofen 400mg,P019
+vitamin c 500mg,P004
+cetirizin 10mg,P005
+Paracetamol 250mg 24 goi,P002
+500mg paracetamol 100 vien,P001
+amoxicillin 250mg,P009
+vitamin c 1000 mg,P013
+cetirizine 20mg,P016
+ibuprofen 600mg,P020
+omeprazole 20mg,P022
+metformin 850mg,P028
+losartan 25mg,P029
+atorvastatin 40mg,P039
+azithromycin 500mg,P043
+doxycycline 100mg,P054
+aspirin 81mg,P057
+domperidone 10mg,P062
+loratadine 10mg,P070
+salbutamol 100mcg,P079
+zinc 50mg,P095
+calcium 500mg,P098
+iron 100mg,P103
+paracetamol 650mg,P007
+amoxicillin 875 mg,P010
+vitamin c 250mg,P012
+cetirizine 5mg,P014
+ibuprofen 300mg,P018
+omeprazol 40mg,P024
+metformin 500mg,P026
+losartan 50 mg,P030
+amlodipin 5mg,P034
+atorvastatin 80mg,P040
+azithromycin 250mg,P042
+cefuroxime 500mg,P047
+ciprofloxacin 750mg,P051
+doxycycline 50 mg,P053
+aspirin 325mg,P059
+ondansetron 8mg,P067
+fexofenadine 120mg,P075
+prednisolone 20mg,P083
+diclofenac 75mg,P087
+vitamin b12 1000mcg,P091
+paracetamol 500,
+paracetamol 999mg,
+panadol extra 500mg,
+ibuprofen 800mg,
+paracetamol 250mg,P002
