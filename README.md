@@ -100,8 +100,8 @@ All 30 extraction images have now been scored. One earlier transient failure (`l
 | Extraction latency p50 / p95 | 2820 ms / 13490 ms |
 | Tokens in / out | 34,276 in / 3,454 out across 30 calls (~1,143 in / 115 out per document) |
 | Cost per document | $0 on free tier; ~$0.0013 on paid Standard at Dec 2026 list pricing ($0.75/M input, $3.75/M output) |
-| OCR baseline accuracy: license number | Pending Tesseract run |
-| OCR baseline accuracy: issue date | Pending Tesseract run |
+| OCR baseline accuracy: license number | 96.7% (29/30) |
+| OCR baseline accuracy: issue date | 96.7% (29/30) |
 | Matching accuracy, tuning split (25 cases, threshold 65, margin 5) | 100% (25/25), 0 wrong accepts |
 | Matching accuracy, held-out split (25 cases) | 100% (25/25), 0 wrong accepts |
 | Matching accuracy, all 50 cases | 100% (50/50), 0 wrong accepts |
@@ -140,6 +140,8 @@ Install Tesseract with Vietnamese data, then run:
 sudo apt install tesseract-ocr tesseract-ocr-vie
 python scripts/ocr_baseline.py
 ```
+
+On Windows, `scripts/ocr_baseline.py` also checks the default `C:\Program Files\Tesseract-OCR` install path if `tesseract` is not on PATH, and uses `~/tessdata/vie.traineddata` if present when the default tessdata folder lacks Vietnamese.
 
 The baseline checks only `license_number` and `issue_date` so it can be compared with the LLM.
 
