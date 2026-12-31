@@ -10,7 +10,7 @@ load_dotenv()
 OUT = Path("results/license_02_runs.json")
 OUT.parent.mkdir(exist_ok=True)
 image = Path("data/licenses/license_02.jpg").read_bytes()
-model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 client = genai.Client(http_options=types.HttpOptions(timeout=60_000))
 runs = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else []
 

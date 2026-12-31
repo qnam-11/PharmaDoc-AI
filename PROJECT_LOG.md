@@ -7,7 +7,7 @@ This file records what was implemented, tested, fixed, and verified for the Phar
 - Created a Python 3.13 virtual environment in `.venv/`.
 - Installed the planned dependencies: FastAPI, Uvicorn, Pydantic, python-multipart, google-genai, python-dotenv, pandas, RapidFuzz, Pillow, pytest, httpx, and pytesseract.
 - Created `.gitignore` for `.venv/`, `.env`, `__pycache__/`, `data/licenses/`, and `results/`.
-- Created local `.env` with `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.8-flash` (gitignored).
+- Created local `.env` with `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.5-flash-lite` (gitignored).
 - Created `pytest.ini` with `pythonpath = .`.
 - Generated `requirements.txt` from the installed environment.
 
@@ -134,7 +134,7 @@ match accuracy: 1.0 wrong accepts: 0
 - The earlier **93.3%** figure was stale documentation from when 28/30 images were counted before the `license_24.jpg` retry. The CSV itself has 29/30 fully correct first attempts (96.7% per core field), so there was no calculation bug in the summary.
 - Latency (30 first attempts): **p50 2820 ms**, **p95 13489.6 ms**.
 - Tokens (30 first attempts): **34,276 input / 3,454 output** (~1,143 input / 115 output per document). The one retry added 1,145 input / 99 output.
-- Cost: free tier $0; estimated paid Standard at Dec 2026 list pricing (~$0.75/M input, ~$3.75/M output) is about **$0.0013/document**.
+- Cost: free tier $0; paid cost not calculated for `gemini-3.5-flash-lite` (measured token counts above).
 - An earlier run had a transient failure on `license_24.jpg`; it succeeded on retry and is in the scored CSV.
 - `license_02.jpg` returned all six fields empty on its first attempt and was fully flagged for review (not a silent error); one automatic retry returned all fields correctly.
 

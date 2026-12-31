@@ -24,7 +24,7 @@ def _call_once(image: bytes, mime: str):
     client = genai.Client(http_options=types.HttpOptions(timeout=60_000))
     start = time.perf_counter()
     res = client.models.generate_content(
-        model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
+        model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
         contents=[types.Part.from_bytes(data=image, mime_type=mime), PROMPT],
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
