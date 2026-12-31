@@ -21,7 +21,7 @@ flowchart LR
 ```
 
 - `app/schemas.py` defines the license shape and response.
-- `app/extract.py` asks Gemini for schema-constrained JSON.
+- `app/extract.py` asks Gemini for schema-constrained JSON and retries once if all six fields are blank.
 - `app/validate.py` checks required fields, the license number pattern, and dates with code (not model confidence).
 - `app/match.py` normalizes Vietnamese text, blocks strength mismatches, and scores candidates with RapidFuzz.
 - `app/main.py` exposes `/health`, `/licenses/extract`, and `/products/match`.
@@ -87,24 +87,33 @@ With a real `GEMINI_API_KEY` in `.env`:
 python -m scripts.evaluate
 ```
 
-The script sleeps 7 seconds between license calls to stay under free-tier rate limits and writes `results/extraction.csv`.
+`app/extract.py` retries an all-blank result once, so the API uses the same retry. The script sleeps 7 seconds between license calls to stay under free-tier rate limits, writes `results/extraction.csv`, reports first-try and after-retry accuracy separately, and writes any still-empty images to `results/review_queue.json`.
 
 ### Results
 
-All 30 extraction images have now been scored. One earlier transient failure (`license_24.jpg`) succeeded immediately on retry; one image (`license_02.jpg`) returned all-null fields and was fully flagged for review. Tesseract is not installed here, so OCR rows are still pending.
+Results from the evaluation run in `results/extraction.csv` (30 synthetic licenses). First attempts and the single retry are reported separately.
 
 | Metric | Result |
 | --- | --- |
-| Extraction field accuracy (per field, 30 synthetic images) | 93.3% per field (28/30 images fully correct) |
-| Silent errors (wrong value not flagged) | 0.0% |
-| Extraction latency p50 / p95 | 2820 ms / 13490 ms |
-| Tokens in / out | 34,276 in / 3,454 out across 30 calls (~1,143 in / 115 out per document) |
+| Extraction, first try: 5 core fields (30 images) | 96.7% per field (29/30 each) |
+| Extraction, first try: `expiry_date` (only 10 images have one) | 100% (10/10) |
+| Extraction, first try: fully correct images | 96.7% (29/30) |
+| Extraction, after one retry of an empty result: all fields | 100% (30/30; `expiry_date` 10/10 where present) |
+| Silent errors (wrong value not flagged) | 0.0% (first try and after retry) |
+| Extraction latency, 30 first attempts: p50 / p95 | 2820 ms / 13,490 ms |
+| Tokens, 30 first attempts: input / output | 34,276 / 3,454 |
+| Retry call tokens (`license_02.jpg`): input / output | 1,145 / 99 |
 | Cost per document | $0 on free tier; ~$0.0013 on paid Standard at Dec 2026 list pricing ($0.75/M input, $3.75/M output) |
 | OCR baseline accuracy: license number | 96.7% (29/30) |
 | OCR baseline accuracy: issue date | 96.7% (29/30) |
 | Matching accuracy, tuning split (25 cases, threshold 65, margin 5) | 100% (25/25), 0 wrong accepts |
 | Matching accuracy, held-out split (25 cases) | 100% (25/25), 0 wrong accepts |
 | Matching accuracy, all 50 cases | 100% (50/50), 0 wrong accepts |
+
+- `expiry_date` is reported only on the 10 licenses that have an expiry date; the other 20 licenses do not test expiry extraction.
+- On its first attempt, `license_02.jpg` returned all six fields empty after 19,082 ms and 415 output tokens. It was fully flagged for review (no silent error). The single automatic retry returned all fields correctly in 1,524 ms using 1,145 input / 99 output tokens, so no images remain in the review queue.
+- `license_02.jpg` was also run 5 more times to investigate the empty response. All 5 returned the correct fields with finish reason `STOP`, latency 1.3–2.1 s, and 1,145 input / 99 output tokens (1,092 image + 53 text tokens; 1,244 total). Raw responses, finish reasons, and token breakdowns are in `results/license_02_runs.json` (local, gitignored). The original empty response was not reproducible and is treated as transient.
+- OCR ties Gemini on the two fields tested. Harder photos are needed to compare reading accuracy.
 
 The matching threshold and margin were chosen on the first 25 cases in `data/match_cases.csv`; the second 25 cases were reported separately without retuning.
 
@@ -113,11 +122,13 @@ The matching threshold and margin were chosen on the first 25 cases in `data/mat
 1. **Matching threshold was too strict.** At the plan's default threshold of 75, typo and accent-free queries such as `AMOXICILIN 500mg`, `cetirizin 10mg`, `omeprazol 40mg`, and `amlodipin 5mg` scored 66–73 and returned `uncertain`. I tuned the threshold on the 25 tuning cases, picked 65 with margin 5, and did not change it after checking the held-out 25 cases.
 2. **License generator assumed a Linux font path.** The original `/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf` path does not exist on Windows. `scripts/make_licenses.py` now chooses a Windows, macOS, or Linux Vietnamese-capable font and falls back to Pillow's default font. I opened generated images and confirmed Vietnamese accents render.
 3. **Evaluation lost progress on Ctrl+C and retried quota errors.** Results were previously written only at the end, so an interrupt lost completed calls; a later version also marked failed files as done and kept calling after a daily quota error. The script now saves after every image, resumes only successful images, and stops immediately on 429 quota exhaustion. Transient 503/504 errors remain incomplete and are retried on the next run.
-4. **Free-tier quota and transient API errors blocked the first full live run.** Many calls returned transient 503/504 errors, then the daily limit (20 requests/day for `gemini-3.8-flash`) was exhausted. Later, `license_24.jpg` failed once and did not scan, but the same image succeeded immediately on retry (1769 ms, all fields correct); the failure was a transient API error, not the image. `license_02.jpg` returned all-null fields and was flagged for review, with no silent error.
+4. **Free-tier quota and transient API errors blocked the first full live run.** Many calls returned transient 503/504 errors, then the daily limit (20 requests/day for `gemini-3.8-flash`) was exhausted. Later, `license_24.jpg` failed once and did not scan, but succeeded on retry; the failure was a transient API error, not the image. `license_02.jpg` returned all six fields empty on its first attempt (19,082 ms, 415 output tokens) and was fully flagged for review, with no silent error. One automatic retry returned all fields correctly (1,524 ms, 99 output tokens), and 5 further investigation runs all succeeded with finish reason `STOP` and 99 output tokens.
+5. **The all-empty retry check missed empty strings.** The first empty result came back as empty strings rather than `None`. The retry now lives in `app/extract.py`, treats `None`, empty strings, and whitespace-only values as blank, and retries once for both the API and evaluation. `evaluate.py` keeps first-try and after-retry accuracy separate.
 
 ## Known limits
 
-- All license images are synthetic, clean, single-column layouts generated by one script.
+- All license images are synthetic, single-column layouts generated by one script (some rotated or blurred); they are not real phone photos.
+- Only 10 of 30 licenses have an expiry date; expiry accuracy is reported on those 10 only, and the other 20 do not test expiry extraction.
 - The license number check `\d+/[A-ZĐ\-]+` fits the generated fake data only; real pharmacy license formats will need adjusting.
 - The catalog has 104 synthetic rows, not a real product database.
 - Matching does not convert strength units (`0.5g` is not treated as `500mg`), so queries must use the unit in the catalog.
@@ -156,7 +167,5 @@ Then check `http://127.0.0.1:8000/health`. The image copies `data/catalog.csv` b
 
 ## CV bullets
 
-Fill in the extraction placeholders only after the live evaluation run:
-
-- Built a FastAPI service that extracts fields from sample pharmacy licenses into validated JSON, with 93.3% field accuracy on 30 synthetic images and 0% silent errors.
-- Built product matching that rejects strength mismatches and flags uncertain cases, with 100% accuracy on 50 test cases (25 tuning / 25 held out) and 0 wrong accepts.
+- Built a FastAPI service that extracts six fields from sample Vietnamese pharmacy licenses into schema-validated JSON with 0% silent errors; 29/30 licenses fully correct on first try (96.7% per core field; expiry 10/10 where present), and 30/30 after one automatic retry of an empty response.
+- Built product matching that rejects strength mismatches and flags uncertain cases, with 100% accuracy on 50 hand-written test cases (25 tuning / 25 held out) and 0 wrong accepts.

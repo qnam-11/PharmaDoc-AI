@@ -1,4 +1,5 @@
 from fastapi.testclient import TestClient
+import app.extract as extract_module
 import app.main as main
 from app.schemas import License
 
@@ -14,6 +15,31 @@ def test_extract_without_calling_the_api(monkeypatch):
     r = client.post("/licenses/extract", files={"file": ("a.jpg", b"x", "image/jpeg")})
     assert r.status_code == 200
     assert "license_number" in r.json()["needs_review"]
+
+def test_api_retries_empty_response(monkeypatch):
+    empty = License(**{name: "" for name in License.model_fields})
+    good = License(
+        license_number="123/DKKDD-HCM",
+        pharmacy_name="A",
+        address="B",
+        responsible_person="C",
+        issue_date="2025-01-01",
+        expiry_date=None,
+    )
+    calls = []
+
+    def fake_call(image, mime):
+        calls.append(1)
+        return (empty if len(calls) == 1 else good), 10, 2, 1
+
+    monkeypatch.setattr(extract_module, "_call_once", fake_call)
+    r = client.post("/licenses/extract", files={"file": ("a.jpg", b"x", "image/jpeg")})
+    assert r.status_code == 200
+    assert len(calls) == 2
+    assert r.json()["data"]["license_number"] == "123/DKKDD-HCM"
+    assert r.json()["latency_ms"] == 20
+    assert r.json()["input_tokens"] == 4
+    assert r.json()["output_tokens"] == 2
 
 def test_health():
     assert client.get("/health").json() == {"status": "ok"}
