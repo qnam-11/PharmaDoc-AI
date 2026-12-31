@@ -209,6 +209,7 @@ Updated `README.md` with:
 - `765ced0` Record completed extraction evaluation results
 - `6f368f2` Run OCR baseline with Windows Tesseract fallback and record results
 - `960608a` Add project work log
+- `2b6a483` Move retry into `extract.py`, add `investigate_license_02.py`, fix docs
 
 ## 12. Current project status
 
