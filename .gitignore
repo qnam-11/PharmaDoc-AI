@@ -2,5 +2,6 @@
 .env
 __pycache__/
 data/licenses/
+data/hard_licenses/
 results/
 AGENTS.md

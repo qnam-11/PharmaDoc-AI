@@ -1,0 +1,48 @@
+category,query,expected_sku
+unit_conversion,"paracetamol 0,25g",P002
+unit_conversion,paracetamol 0.5g,P001
+unit_conversion,amoxicillin 0.5 g,P003
+unit_conversion,vitamin c 1g,P013
+unit_conversion,vitamin b12 1mg,P091
+unit_conversion,salbutamol 0.1mg,P079
+unit_conversion,losartan 0.05g,P030
+unit_conversion,amoxicillin 500000mcg,P003
+unit_conversion,salbutamol 0.25mg,
+combination,artemether lumefantrine 20mg 120mg,P105
+combination,tenofovir emtricitabine 300mg 200mg,P106
+combination,dextromethorphan guaifenesin 15mg 100mg siro,P107
+combination,amoxicillin clavulanate 500mg 125mg,P115
+combination,paracetamol caffeine 500mg 65mg,P116
+combination,losartan hydrochlorothiazide 50mg 12.5mg,P117
+combination,ibuprofen paracetamol 400mg 325mg,P118
+combination,artemether lumefantrine 20mg,
+combination,tenofovir 300mg,
+combination,paracetamol 325mg,P006
+brand,hapacol 500mg,P001
+brand,glucophage 0.85g,P028
+brand,lipitor 0.02g,P038
+brand,amlor 5mg,P034
+brand,zyrtec 10mg,P005
+brand,ventolin 0.1mg,P079
+brand,cozaar 50mg,P030
+brand,nurofen 400mg,P019
+brand,losec 20mg,P022
+brand,coartem 20mg 120mg,P105
+brand,truvada 300mg 200mg,P106
+brand,augmentin 0.5g 125mg,P115
+brand,hyzaar 50mg 12.5mg,P117
+brand,glucophaj 500mg,P026
+brand,hapacol,
+brand,voltaren 50mg,
+brand,voltaren 50mg viên nén,P086
+brand,voltaren 50mg viên đặt hậu môn,P114
+dosage_form,albendazole 400mg hỗn dịch,P109
+dosage_form,albendazole 0.4g viên nén,P108
+dosage_form,albendazole 400mg viên nang,
+dosage_form,metronidazole 250mg viên nén,P110
+dosage_form,metronidazole 0.5g/100ml dịch truyền,P111
+dosage_form,oseltamivir 75mg viên nang,P112
+dosage_form,oseltamivir 0.006g/ml hỗn dịch,P113
+dosage_form,diclofenac 50mg viên đặt hậu môn,P114
+dosage_form,diclofenac 50mg viên nén,P086
+dosage_form,paracetamol 500mg siro,

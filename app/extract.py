@@ -38,10 +38,33 @@ def _call_once(image: bytes, mime: str):
     tokens_out = (use.candidates_token_count or 0) + (use.thoughts_token_count or 0)
     return res.parsed, ms, use.prompt_token_count or 0, tokens_out
 
+TRANSIENT_CODES = {500, 502, 503, 504}
+TRANSIENT_STATUS = {"INTERNAL", "UNAVAILABLE", "DEADLINE_EXCEEDED"}
+MAX_RETRIES = 2
+RETRY_DELAY_S = 1.0
+
+def is_transient(error):
+    if getattr(error, "code", None) in TRANSIENT_CODES:
+        return True
+    if getattr(error, "status", None) in TRANSIENT_STATUS:
+        return True
+    name = type(error).__name__.lower()
+    return "timeout" in name or "connection" in name
+
+def _call_with_retry(image: bytes, mime: str):
+    # 429 quota is left to the caller so evaluation can stop instead of burning quota.
+    for attempt in range(MAX_RETRIES + 1):
+        try:
+            return _call_once(image, mime)
+        except Exception as error:
+            if attempt == MAX_RETRIES or not is_transient(error):
+                raise
+            time.sleep(RETRY_DELAY_S * (attempt + 1))
+
 def extract_license_attempts(image: bytes, mime: str):
-    attempts = [_call_once(image, mime)]
+    attempts = [_call_with_retry(image, mime)]
     if all_blank(attempts[0][0]):
-        attempts.append(_call_once(image, mime))
+        attempts.append(_call_with_retry(image, mime))
     return attempts
 
 def extract_license(image: bytes, mime: str):
